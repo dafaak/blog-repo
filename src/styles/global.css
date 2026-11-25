@@ -1,17 +1,43 @@
 @import "tailwindcss";
+/* Importación de fuentes locales */
+@import "@fontsource/playfair-display/400.css";
+@import "@fontsource/playfair-display/400-italic.css";
+@import "@fontsource/playfair-display/600.css";
+@import "@fontsource/playfair-display/600-italic.css";
+
+@import "@fontsource/newsreader/400.css";
+@import "@fontsource/newsreader/400-italic.css";
+@import "@fontsource/newsreader/500.css";
+
+@import "@fontsource/caveat/400.css";
+@import "@fontsource/caveat/500.css";
+
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+
+@import "tailwindcss";
 @plugin "@tailwindcss/typography";
+
+@plugin "@tailwindcss/typography";
+
+@theme {
+    --font-display: "Playfair Display", Georgia, serif;
+    --font-serif: "Newsreader", Georgia, serif;
+    --font-handwriting: "Caveat", cursive;
+    --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
 
 @layer components {
     .prose-editorial {
-        @apply prose prose-stone max-w-[65ch] text-[#24211D] leading-[1.85] text-[1.0625rem];
+        @apply prose prose-stone max-w-[65ch] font-serif text-[#24211D] leading-[1.85] text-[1.0625rem];
     }
 
     .prose-editorial h2 {
-        @apply font-serif font-normal text-2xl mt-10 mb-4 text-[#1E1B18] tracking-tight;
+        @apply font-display font-normal text-2xl mt-10 mb-4 text-[#1E1B18] tracking-tight;
     }
 
     .prose-editorial h3 {
-        @apply font-serif font-normal text-xl mt-8 mb-3 text-[#1E1B18];
+        @apply font-display font-normal text-xl mt-8 mb-3 text-[#1E1B18];
     }
 
     .prose-editorial p {
