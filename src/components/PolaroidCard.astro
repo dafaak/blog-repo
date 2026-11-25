@@ -1,0 +1,113 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+    src: ImageMetadata;
+    alt: string;
+    caption?: string;
+    rotate?: 'left' | 'right' | 'none';
+    tapePosition?: 'center' | 'corners' | 'none';
+    aspectRatio?: 'portrait' | 'landscape' | 'square';
+    class?: string;
+}
+
+const {
+    src,
+    alt,
+    caption,
+    rotate = 'right',
+    tapePosition = 'center',
+    aspectRatio = 'portrait',
+    class: className = '',
+} = Astro.props;
+
+const rotationClass = {
+    left: '-rotate-2 hover:rotate-0',
+    right: 'rotate-[1.8deg] hover:rotate-0',
+    none: 'rotate-0',
+}[rotate];
+
+const aspectClass = {
+    portrait: 'aspect-[4/5]',
+    landscape: 'aspect-[4/3]',
+    square: 'aspect-square',
+}[aspectRatio];
+---
+
+<figure
+        class:list={[
+            'polaroid-frame relative inline-block bg-card p-3 pb-5 shadow-[0_10px_28px_-8px_rgba(36,33,29,0.22)] ring-1 ring-subtle/60 transition-transform duration-300 ease-out',
+            rotationClass,
+            className,
+        ]}
+>
+    {/* Cinta adhesiva superior central (estilo washi tape translúcido) */}
+    {
+        tapePosition === 'center' && (
+                    <span
+                            aria-hidden="true"
+                            class="washi-tape pointer-events-none absolute -top-3.5 left-1/2 z-10 h-7 w-24 -translate-x-1/2 -rotate-1"
+                    />
+        )
+    }
+
+    {/* Cintas en las esquinas superiores (opcional para galerías) */}
+    {
+        tapePosition === 'corners' && (
+                    <>
+        <span
+                aria-hidden="true"
+                class="washi-tape pointer-events-none absolute -left-4 -top-2.5 z-10 h-6 w-16 -rotate-[28deg]"
+        />
+                        <span
+                                aria-hidden="true"
+                                class="washi-tape pointer-events-none absolute -right-4 -top-2.5 z-10 h-6 w-16 rotate-[28deg]"
+                        />
+                    </>
+        )
+    }
+
+    <div class:list={['overflow-hidden bg-sidebar/50', aspectClass]}>
+        <Image
+                src={src}
+                alt={alt}
+                width={720}
+                quality={85}
+                class="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+        />
+    </div>
+
+    {
+        caption && (
+                    <figcaption class="mt-3 text-center font-handwriting text-lg leading-tight text-muted">
+                        {caption}
+                    </figcaption>
+        )
+    }
+</figure>
+
+<style>
+    .washi-tape {
+        background-color: var(--tape-bg);
+        backdrop-filter: blur(1.5px);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+        border-left: 1px dashed rgba(255, 255, 255, 0.25);
+        border-right: 1px dashed rgba(255, 255, 255, 0.25);
+        /* Simula bordes cortados a mano en los extremos izquierdo y derecho */
+        clip-path: polygon(
+                2% 0%,
+                98% 2%,
+                100% 18%,
+                97% 35%,
+                100% 54%,
+                98% 76%,
+                100% 96%,
+                2% 100%,
+                0% 80%,
+                3% 58%,
+                0% 38%,
+                2% 16%
+        );
+    }
+</style>
