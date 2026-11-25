@@ -1,8 +1,9 @@
 import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
 
 // Colección 1: Escritos (Ensayos, reflexiones cotidianas y crónicas)
-const escritosCollection = defineCollection({
-    type: 'content',
+const escritos = defineCollection({
+    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/escritos' }),
     schema: ({ image }) =>
         z.object({
             title: z.string().min(3, 'El título debe tener al menos 3 caracteres'),
@@ -23,8 +24,8 @@ const escritosCollection = defineCollection({
 });
 
 // Colección 2: Lecturas (Reseñas, notas de libros y citas)
-const lecturasCollection = defineCollection({
-    type: 'content',
+const lecturas = defineCollection({
+    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/lecturas' }),
     schema: ({ image }) =>
         z.object({
             title: z.string(),
@@ -41,7 +42,4 @@ const lecturasCollection = defineCollection({
         }),
 });
 
-export const collections = {
-    escritos: escritosCollection,
-    lecturas: lecturasCollection,
-};
+export const collections = { escritos, lecturas };
