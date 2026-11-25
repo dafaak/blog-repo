@@ -1,0 +1,75 @@
+---
+import '../styles/global.css';
+import Sidebar from '../components/Sidebar.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+
+interface Props {
+    title?: string;
+    description?: string;
+    image?: string;
+}
+
+const {
+    title = 'Entre la vida y las ideas',
+    description = 'Un espacio para pensar, recordar y comprender. Un cuaderno abierto entre la vida cotidiana y las ideas.',
+    image = '/og-default.jpg',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- SEO & OpenGraph -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+
+    <!-- Script anti-parpadeo de tema (se ejecuta antes del primer renderizado) -->
+    <script is:inline>
+        (() => {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+</head>
+
+<body class="bg-paper text-ink transition-colors duration-300">
+<div class="mx-auto flex min-h-screen max-w-[1440px] flex-col lg:flex-row">
+    <!-- Columna Izquierda: Sidebar -->
+    <Sidebar />
+
+    <!-- Columna Derecha: Área de contenido + Footer -->
+    <div class="flex min-w-0 flex-1 flex-col justify-between">
+        <!-- Barra superior derecha con selector Sol/Luna -->
+        <div class="flex justify-end px-6 pt-5 lg:px-12 lg:pt-8">
+            <ThemeToggle />
+        </div>
+
+        <!-- Contenido principal de cada página -->
+        <main class="flex-1 px-6 pb-16 pt-4 lg:px-14 lg:pb-24 lg:pt-6">
+            <slot />
+        </main>
+
+        <!-- Slot opcional o espacio reservado para Footer (BLG-13) -->
+        <slot name="footer" />
+    </div>
+</div>
+</body>
+</html>
