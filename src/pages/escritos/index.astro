@@ -1,0 +1,144 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../utils/format-date';
+
+const allEscritos = await getCollection('escritos', ({ data }) => !data.draft);
+const sortedEscritos = allEscritos.sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categories = ['Todas', 'Ensayo', 'Cotidiano', 'Reflexión', 'Crónica'];
+---
+
+<BaseLayout
+        title="Escritos — Entre la vida y las ideas"
+        description="Archivo completo de ensayos, reflexiones cotidianas y crónicas."
+>
+    <div class="mx-auto max-w-4xl space-y-10">
+        <!-- Cabecera de sección -->
+        <header class="space-y-3 border-b border-subtle/80 pb-8">
+            <p class="font-sans text-xs uppercase tracking-widest text-muted">
+                Archivo
+            </p>
+            <h1 class="font-display text-3xl tracking-tight text-ink sm:text-4xl">
+                Escritos
+            </h1>
+            <p class="max-w-2xl font-serif text-base leading-relaxed text-muted">
+                Ensayos breves, observaciones sobre lo cotidiano y notas escritas para ordenar ideas.
+            </p>
+
+            <!-- Filtro de categorías -->
+            <div
+                    role="tablist"
+                    aria-label="Filtrar escritos por categoría"
+                    class="flex flex-wrap gap-2 pt-4"
+            >
+                {
+                    categories.map((cat, idx) => (
+                            <button
+                                    type="button"
+                                    data-category-filter={cat}
+                                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                                    class:list={[
+                                        'category-pill cursor-pointer rounded-full border px-3.5 py-1 font-sans text-xs transition-colors',
+                                        idx === 0
+                                            ? 'border-ink bg-btn text-btn-text'
+                                            : 'border-subtle bg-card/60 text-muted hover:border-muted hover:text-ink',
+                                    ]}
+                            >
+                                {cat}
+                            </button>
+                    ))
+                }
+            </div>
+        </header>
+
+        <!-- Listado de escritos -->
+        <div id="escritos-list" class="divide-y divide-subtle/70">
+            {
+                sortedEscritos.map((post) => (
+                        <article
+                                data-post-category={post.data.category}
+                                class="post-item group py-7 first:pt-2"
+                        >
+                            <a href={`/escritos/${post.id}`} class="block space-y-2.5">
+                                <div class="flex flex-wrap items-center gap-2.5 font-sans text-xs text-muted">
+                <span class="rounded-xs bg-note/80 px-2 py-0.5 font-medium text-ink">
+                  {post.data.category}
+                </span>
+                                    <span>·</span>
+                                    <time datetime={post.data.pubDate.toISOString()}>
+                                        {formatDate(post.data.pubDate)}
+                                    </time>
+                                </div>
+
+                                <h2 class="font-display text-2xl tracking-tight text-ink transition-colors group-hover:text-muted">
+                                    {post.data.title}
+                                </h2>
+
+                                <p class="max-w-2xl font-serif text-[1.02rem] leading-relaxed text-muted">
+                                    {post.data.description}
+                                </p>
+
+                                {post.data.tags.length > 0 && (
+                                        <div class="flex flex-wrap gap-2 pt-1 font-sans text-[11px] text-muted/80">
+                                            {post.data.tags.map((tag) => (
+                                                    <span>#{tag}</span>
+                                            ))}
+                                        </div>
+                                )}
+                            </a>
+                        </article>
+                ))
+            }
+        </div>
+
+        <p
+                id="empty-filter-msg"
+                class="hidden py-10 text-center font-serif italic text-muted"
+        >
+            Aún no hay escritos publicados en esta categoría.
+        </p>
+    </div>
+</BaseLayout>
+
+<script>
+    function initCategoryFilter() {
+        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-category-filter]');
+        const items = document.querySelectorAll<HTMLElement>('.post-item');
+        const emptyMsg = document.getElementById('empty-filter-msg');
+
+        buttons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const selected = btn.dataset.categoryFilter;
+
+                // Actualizar estilos activos de botones
+                buttons.forEach((b) => {
+                    const isCurrent = b === btn;
+                    b.setAttribute('aria-pressed', String(isCurrent));
+                    b.classList.toggle('border-ink', isCurrent);
+                    b.classList.toggle('bg-btn', isCurrent);
+                    b.classList.toggle('text-btn-text', isCurrent);
+                    b.classList.toggle('border-subtle', !isCurrent);
+                    b.classList.toggle('bg-card/60', !isCurrent);
+                    b.classList.toggle('text-muted', !isCurrent);
+                });
+
+                // Filtrar artículos
+                let visibleCount = 0;
+                items.forEach((item) => {
+                    const itemCat = item.dataset.postCategory;
+                    const match = selected === 'Todas' || itemCat === selected;
+                    item.classList.toggle('hidden', !match);
+                    if (match) visibleCount++;
+                });
+
+                emptyMsg?.classList.toggle('hidden', visibleCount > 0);
+            });
+        });
+    }
+
+    initCategoryFilter();
+    document.addEventListener('astro:after-swap', initCategoryFilter);
+</script>
