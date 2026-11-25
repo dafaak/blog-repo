@@ -20,24 +20,97 @@
 
 @plugin "@tailwindcss/typography";
 
-@theme {
+/* Tokens de color: Tema Día (Papel Crema) y Tema Noche (Papel Carbón) */
+:root {
+    --bg-paper: #F3EFE6;
+    --bg-sidebar: #EBE6DC;
+    --bg-card: #F8F5EE;
+    --bg-note: #E5DFCE;
+    --text-ink: #24211D;
+    --text-muted: #6E685F;
+    --border-subtle: #DCD5C7;
+    --accent-btn: #2A2622;
+    --accent-btn-text: #F7F4ED;
+    --tape-bg: rgba(214, 203, 178, 0.72);
+    --grain-opacity: 1;
+}
+
+.dark {
+    --bg-paper: #1B1916;
+    --bg-sidebar: #151311;
+    --bg-card: #23201C;
+    --bg-note: #2A2620;
+    --text-ink: #EAE4D7;
+    --text-muted: #9E9689;
+    --border-subtle: #332E28;
+    --accent-btn: #E5DEC9;
+    --accent-btn-text: #1B1916;
+    --tape-bg: rgba(95, 88, 74, 0.55);
+    --grain-opacity: 0.45;
+}
+
+/* Registro de familias tipográficas y tokens semánticos en Tailwind v4 */
+@theme inline {
     --font-display: "Playfair Display", Georgia, serif;
     --font-serif: "Newsreader", Georgia, serif;
     --font-handwriting: "Caveat", cursive;
     --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+    --color-paper: var(--bg-paper);
+    --color-sidebar: var(--bg-sidebar);
+    --color-card: var(--bg-card);
+    --color-note: var(--bg-note);
+    --color-ink: var(--text-ink);
+    --color-muted: var(--text-muted);
+    --color-subtle: var(--border-subtle);
+    --color-btn: var(--accent-btn);
+    --color-btn-text: var(--accent-btn-text);
 }
 
+/* Estilos base y textura de papel */
+@layer base {
+    html {
+        background-color: var(--bg-paper);
+        color: var(--text-ink);
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply font-serif antialiased selection:bg-[#D8CEBE] selection:text-[#24211D];
+        background-color: var(--bg-paper);
+        color: var(--text-ink);
+        position: relative;
+        min-height: 100vh;
+    }
+
+    /* Capa fija de grano de papel que no bloquea clics ni altera fotos */
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 50;
+        background-image: url("../assets/textures/paper-grain.svg");
+        background-repeat: repeat;
+        opacity: var(--grain-opacity);
+    }
+}
+
+/* Personalización tipográfica para lectura editorial */
 @layer components {
     .prose-editorial {
-        @apply prose prose-stone max-w-[65ch] font-serif text-[#24211D] leading-[1.85] text-[1.0625rem];
+        @apply prose max-w-[65ch] font-serif leading-[1.85] text-[1.0625rem];
+        color: var(--text-ink);
     }
 
     .prose-editorial h2 {
-        @apply font-display font-normal text-2xl mt-10 mb-4 text-[#1E1B18] tracking-tight;
+        @apply font-display font-normal text-2xl mt-10 mb-4 tracking-tight;
+        color: var(--text-ink);
     }
 
     .prose-editorial h3 {
-        @apply font-display font-normal text-xl mt-8 mb-3 text-[#1E1B18];
+        @apply font-display font-normal text-xl mt-8 mb-3;
+        color: var(--text-ink);
     }
 
     .prose-editorial p {
@@ -45,11 +118,19 @@
     }
 
     .prose-editorial blockquote {
-        @apply border-l-2 border-[#B5A996] pl-5 italic text-[#4A453E] my-8 font-serif;
+        @apply border-l-2 pl-5 italic my-8 font-serif;
+        border-color: var(--border-subtle);
+        color: var(--text-muted);
     }
 
     .prose-editorial a {
-        @apply text-[#24211D] underline decoration-[#9E9280] underline-offset-4 hover:decoration-[#24211D] transition-colors;
+        @apply underline underline-offset-4 transition-colors;
+        color: var(--text-ink);
+        text-decoration-color: var(--text-muted);
+    }
+
+    .prose-editorial a:hover {
+        text-decoration-color: var(--text-ink);
     }
 
     .prose-editorial img {
