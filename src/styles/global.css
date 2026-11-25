@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@layer components {
+    .prose-editorial {
+        @apply prose prose-stone max-w-[65ch] text-[#24211D] leading-[1.85] text-[1.0625rem];
+    }
+
+    .prose-editorial h2 {
+        @apply font-serif font-normal text-2xl mt-10 mb-4 text-[#1E1B18] tracking-tight;
+    }
+
+    .prose-editorial h3 {
+        @apply font-serif font-normal text-xl mt-8 mb-3 text-[#1E1B18];
+    }
+
+    .prose-editorial p {
+        @apply mb-6;
+    }
+
+    .prose-editorial blockquote {
+        @apply border-l-2 border-[#B5A996] pl-5 italic text-[#4A453E] my-8 font-serif;
+    }
+
+    .prose-editorial a {
+        @apply text-[#24211D] underline decoration-[#9E9280] underline-offset-4 hover:decoration-[#24211D] transition-colors;
+    }
+
+    .prose-editorial img {
+        @apply rounded-sm shadow-sm my-8;
+    }
+}
