@@ -1,0 +1,51 @@
+---
+import StickyNote from './StickyNote.astro';
+
+const currentYear = new Date().getFullYear();
+
+const footerLinks = [
+    { href: '/', label: 'Inicio' },
+    { href: '/escritos', label: 'Escritos' },
+    { href: '/lecturas', label: 'Lecturas' },
+    { href: '/sobre-mi', label: 'Sobre mí' },
+    { href: '/rss.xml', label: 'RSS' },
+];
+---
+
+<footer class="mt-auto border-t border-subtle/80 bg-sidebar/40 px-6 py-12 lg:px-14">
+    <div class="mx-auto flex max-w-4xl flex-col gap-10 md:flex-row md:items-end md:justify-between">
+        <!-- Columna izquierda: Cierre editorial y navegación -->
+        <div class="max-w-md space-y-4">
+            <p class="font-display text-lg text-ink">
+                Entre la vida <span class="italic font-normal">y las ideas</span>
+            </p>
+            <p class="font-serif text-sm leading-relaxed text-muted">
+                Cuaderno digital de ensayos breves, apuntes de lectura y reflexiones cotidianas escritos sin prisa.
+            </p>
+
+            <nav aria-label="Navegación del pie de página" class="flex flex-wrap gap-x-5 gap-y-2 pt-1">
+                {
+                    footerLinks.map((link) => (
+                            <a
+                                    href={link.href}
+                                    class="font-sans text-xs tracking-wide text-muted transition-colors hover:text-ink"
+                            >
+                                {link.label}
+                            </a>
+                    ))
+                }
+            </nav>
+
+            <p class="pt-2 font-sans text-xs text-muted/80">
+                © {currentYear} · Hecho con Astro y tinta digital.
+            </p>
+        </div>
+
+        <!-- Columna derecha: Nota adhesiva manuscrita -->
+        <div class="w-full max-w-xs shrink-0 self-start md:self-end">
+            <StickyNote author="I.P." rotate="right" size="sm" tape>
+                Gracias por detenerte a leer en un mundo que siempre tiene prisa.
+            </StickyNote>
+        </div>
+    </div>
+</footer>

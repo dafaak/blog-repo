@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
     title?: string;
@@ -67,8 +68,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
             <slot />
         </main>
 
-        <!-- Slot opcional o espacio reservado para Footer (BLG-13) -->
-        <slot name="footer" />
+        <!-- Pie de página editorial -->
+        <Footer />
     </div>
 </div>
 </body>
