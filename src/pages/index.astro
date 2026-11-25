@@ -1,19 +1,257 @@
 ---
+import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PolaroidCard from '../components/PolaroidCard.astro';
+import { formatDate } from '../utils/format-date';
+
+// Obtener escritos publicados ordenados del más reciente al más antiguo
+const allEscritos = await getCollection('escritos', ({ data }) => !data.draft);
+const sortedEscritos = allEscritos.sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+// Escrito destacado para el Hero (el marcado con featured: true o el más reciente)
+const featuredPost =
+	sortedEscritos.find((post) => post.data.featured) ?? sortedEscritos[0];
+
+// Calcular tiempo de lectura del escrito destacado mediante el plugin Remark
+const { remarkPluginFrontmatter } = await render(featuredPost);
+
+// Resto de escritos recientes (excluyendo el destacado)
+const recentEscritos = sortedEscritos
+	.filter((post) => post.id !== featuredPost.id)
+	.slice(0, 4);
+
+// Obtener las últimas 2 lecturas
+const allLecturas = await getCollection('lecturas', ({ data }) => !data.draft);
+const recentLecturas = allLecturas
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 2);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-	<BaseLayout title="Entre la vida y las ideas">
-		<p class="font-serif text-muted">Estructura base lista.</p>
-	</BaseLayout>
-	</body>
-</html>
+<BaseLayout
+	title="Entre la vida y las ideas — Cuaderno de ensayos y lecturas"
+	description="Un espacio para pensar, recordar y comprender. Ensayos breves, apuntes de lectura y reflexiones cotidianas."
+>
+	<div class="mx-auto max-w-4xl space-y-20">
+		<!-- SECCIÓN 1: HERO / ÚLTIMO ESCRITO DESTACADO -->
+		<section
+			aria-labelledby="featured-heading"
+			class="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-12"
+		>
+			<!-- Columna izquierda: Polaroid con cinta washi tape -->
+			<div class="flex justify-center md:col-span-5 md:justify-start">
+				<a
+					href={`/escritos/${featuredPost.id}`}
+					class="group block focus:outline-none"
+					aria-label={`Leer ${featuredPost.data.title}`}
+				>
+					<PolaroidCard
+						src={featuredPost.data.heroImage}
+						alt={featuredPost.data.heroImageAlt}
+						caption={featuredPost.data.category}
+						rotate="left"
+						tapePosition="center"
+						aspectRatio="portrait"
+						class="w-64 sm:w-72"
+					/>
+				</a>
+			</div>
+
+			<!-- Columna derecha: Información editorial del escrito -->
+			<div class="space-y-4 md:col-span-7">
+				<div class="flex flex-wrap items-center gap-2 font-sans text-xs uppercase tracking-widest text-muted">
+          <span class="rounded-xs bg-note px-2 py-0.5 font-medium text-ink">
+            Último escrito
+          </span>
+					<span>·</span>
+					<time datetime={featuredPost.data.pubDate.toISOString()}>
+						{formatDate(featuredPost.data.pubDate)}
+					</time>
+					{
+						remarkPluginFrontmatter?.minutesRead && (
+							<>
+								<span>·</span>
+								<span class="inline-flex items-center gap-1">
+                  <svg
+					  xmlns="http://www.w3.org/2000/svg"
+					  width="13"
+					  height="13"
+					  viewBox="0 0 24 24"
+					  fill="none"
+					  stroke="currentColor"
+					  stroke-width="1.8"
+					  stroke-linecap="round"
+					  stroke-linejoin="round"
+				  >
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+									{remarkPluginFrontmatter.minutesRead}
+                </span>
+							</>
+						)
+					}
+				</div>
+
+				<h2
+					id="featured-heading"
+					class="font-display text-3xl leading-[1.2] tracking-tight text-ink sm:text-4xl"
+				>
+					<a
+						href={`/escritos/${featuredPost.id}`}
+						class="transition-opacity hover:opacity-80"
+					>
+						{featuredPost.data.title}
+					</a>
+				</h2>
+
+				<p class="font-serif text-[1.0625rem] leading-[1.75] text-muted">
+					{featuredPost.data.description}
+				</p>
+
+				<div class="pt-2">
+					<a
+						href={`/escritos/${featuredPost.id}`}
+						class="inline-flex items-center gap-2 rounded-xs bg-btn px-5 py-2.5 font-sans text-xs font-medium tracking-wide text-btn-text transition-transform duration-200 hover:-translate-y-0.5"
+					>
+						<span>Leer escrito</span>
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							width="14"
+							height="14"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M5 12h14" />
+							<path d="m12 5 7 7-7 7" />
+						</svg>
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<!-- SEPARADOR EDITORIAL -->
+		<hr class="border-subtle/80" />
+
+		<!-- SECCIÓN 2: ESCRITOS RECIENTES -->
+		<section aria-labelledby="recent-writings-heading" class="space-y-8">
+			<div class="flex items-baseline justify-between">
+				<h2
+					id="recent-writings-heading"
+					class="font-display text-2xl tracking-tight text-ink"
+				>
+					Escritos recientes
+				</h2>
+				<a
+					href="/escritos"
+					class="font-sans text-xs tracking-wide text-muted underline decoration-subtle underline-offset-4 transition-colors hover:text-ink"
+				>
+					Ver archivo completo →
+				</a>
+			</div>
+
+			<div class="divide-y divide-subtle/70">
+				{
+					recentEscritos.map((post) => (
+						<article class="group py-6 first:pt-2 last:pb-2">
+							<a href={`/escritos/${post.id}`} class="block space-y-2">
+								<div class="flex items-center gap-2.5 font-sans text-xs text-muted">
+									<span class="font-medium text-ink/80">{post.data.category}</span>
+									<span>·</span>
+									<time datetime={post.data.pubDate.toISOString()}>
+										{formatDate(post.data.pubDate)}
+									</time>
+								</div>
+
+								<h3 class="font-display text-xl text-ink transition-colors group-hover:text-muted">
+									{post.data.title}
+								</h3>
+
+								<p class="max-w-2xl font-serif text-[0.98rem] leading-relaxed text-muted">
+									{post.data.description}
+								</p>
+							</a>
+						</article>
+					))
+				}
+			</div>
+		</section>
+
+		<!-- SEPARADOR EDITORIAL -->
+		<hr class="border-subtle/80" />
+
+		<!-- SECCIÓN 3: CUADERNO DE LECTURAS -->
+		<section aria-labelledby="recent-readings-heading" class="space-y-8">
+			<div class="flex items-baseline justify-between">
+				<h2
+					id="recent-readings-heading"
+					class="font-display text-2xl tracking-tight text-ink"
+				>
+					Cuaderno de lecturas
+				</h2>
+				<a
+					href="/lecturas"
+					class="font-sans text-xs tracking-wide text-muted underline decoration-subtle underline-offset-4 transition-colors hover:text-ink"
+				>
+					Todas las lecturas →
+				</a>
+			</div>
+
+			<div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+				{
+					recentLecturas.map((book) => (
+						<article class="flex flex-col justify-between rounded-xs border border-subtle/80 bg-card/70 p-6 transition-colors hover:border-muted/50">
+							<div class="space-y-3">
+								<div class="flex items-center justify-between font-sans text-xs text-muted">
+									<span>{book.data.category}</span>
+									{book.data.rating && (
+										<span aria-label={`Calificación: ${book.data.rating} de 5`}>
+                      {'★'.repeat(book.data.rating)}
+											<span class="opacity-30">
+                        {'★'.repeat(5 - book.data.rating)}
+                      </span>
+                    </span>
+									)}
+								</div>
+
+								<div>
+									<h3 class="font-display text-xl text-ink">
+										<a
+											href={`/lecturas/${book.id}`}
+											class="hover:underline decoration-subtle underline-offset-4"
+										>
+											{book.data.title}
+										</a>
+									</h3>
+									<p class="font-serif text-sm italic text-muted">
+										{book.data.author}
+									</p>
+								</div>
+
+								{book.data.featuredQuote && (
+									<blockquote class="border-l-2 border-subtle pl-3.5 font-serif text-sm italic leading-relaxed text-ink/85">
+										“{book.data.featuredQuote}”
+									</blockquote>
+								)}
+							</div>
+
+							<div class="mt-5 pt-3 border-t border-subtle/50">
+								<a
+									href={`/lecturas/${book.id}`}
+									class="font-sans text-xs font-medium text-ink transition-opacity hover:opacity-75"
+								>
+									Leer apuntes →
+								</a>
+							</div>
+						</article>
+					))
+				}
+			</div>
+		</section>
+	</div>
+</BaseLayout>
