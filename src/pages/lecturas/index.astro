@@ -1,0 +1,166 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../utils/format-date';
+
+const allLecturas = await getCollection('lecturas', ({ data }) => !data.draft);
+const sortedLecturas = allLecturas.sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categories = ['Todas', 'Filosofía', 'Literatura', 'Ensayo', 'Técnico', 'Otros'];
+---
+
+<BaseLayout
+        title="Lecturas — Entre la vida y las ideas"
+        description="Cuaderno de libros leídos, citas subrayadas y apuntes personales."
+>
+    <div class="mx-auto max-w-4xl space-y-10">
+        <!-- Cabecera de sección -->
+        <header class="space-y-3 border-b border-subtle/80 pb-8">
+            <p class="font-sans text-xs uppercase tracking-widest text-muted">
+                Cuaderno de lectura
+            </p>
+            <h1 class="font-display text-3xl tracking-tight text-ink sm:text-4xl">
+                Lecturas
+            </h1>
+            <p class="max-w-2xl font-serif text-base leading-relaxed text-muted">
+                Libros que acompañan el camino, citas subrayadas al margen y notas breves sobre lo que dejan.
+            </p>
+
+            <!-- Filtro de categorías -->
+            <div
+                    role="tablist"
+                    aria-label="Filtrar lecturas por categoría"
+                    class="flex flex-wrap gap-2 pt-4"
+            >
+                {
+                    categories.map((cat, idx) => (
+                            <button
+                                    type="button"
+                                    data-reading-filter={cat}
+                                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                                    class:list={[
+                                        'reading-pill cursor-pointer rounded-full border px-3.5 py-1 font-sans text-xs transition-colors',
+                                        idx === 0
+                                            ? 'border-ink bg-btn text-btn-text'
+                                            : 'border-subtle bg-card/60 text-muted hover:border-muted hover:text-ink',
+                                    ]}
+                            >
+                                {cat}
+                            </button>
+                    ))
+                }
+            </div>
+        </header>
+
+        <!-- Cuadrícula de lecturas -->
+        <div id="lecturas-grid" class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {
+                sortedLecturas.map((book) => (
+                        <article
+                                data-book-category={book.data.category}
+                                class="book-card flex flex-col justify-between rounded-xs border border-subtle/80 bg-card/70 p-6 transition-colors hover:border-muted/60"
+                        >
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between gap-2 font-sans text-xs text-muted">
+                <span class="rounded-xs bg-note/80 px-2 py-0.5 font-medium text-ink">
+                  {book.data.category}
+                </span>
+                                    {book.data.rating && (
+                                            <span aria-label={`Calificación: ${book.data.rating} de 5`}>
+                    {'★'.repeat(book.data.rating)}
+                                                <span class="opacity-30">
+                      {'★'.repeat(5 - book.data.rating)}
+                    </span>
+                  </span>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <h2 class="font-display text-2xl tracking-tight text-ink">
+                                        <a
+                                                href={`/lecturas/${book.id}`}
+                                                class="hover:underline decoration-subtle underline-offset-4"
+                                        >
+                                            {book.data.title}
+                                        </a>
+                                    </h2>
+                                    <p class="mt-0.5 font-serif text-sm italic text-muted">
+                                        {book.data.author}
+                                    </p>
+                                </div>
+
+                                <p class="font-serif text-[0.98rem] leading-relaxed text-muted">
+                                    {book.data.description}
+                                </p>
+
+                                {book.data.featuredQuote && (
+                                        <blockquote class="border-l-2 border-subtle pl-3.5 font-serif text-sm italic leading-relaxed text-ink/85">
+                                            “{book.data.featuredQuote}”
+                                        </blockquote>
+                                )}
+                            </div>
+
+                            <div class="mt-6 flex items-center justify-between border-t border-subtle/50 pt-3.5 font-sans text-xs">
+                                <time datetime={book.data.pubDate.toISOString()} class="text-muted">
+                                    {formatDate(book.data.pubDate)}
+                                </time>
+                                <a
+                                        href={`/lecturas/${book.id}`}
+                                        class="font-medium text-ink transition-opacity hover:opacity-75"
+                                >
+                                    Ver apuntes →
+                                </a>
+                            </div>
+                        </article>
+                ))
+            }
+        </div>
+
+        <p
+                id="empty-reading-msg"
+                class="hidden py-10 text-center font-serif italic text-muted"
+        >
+            Aún no hay lecturas registradas en esta categoría.
+        </p>
+    </div>
+</BaseLayout>
+
+<script>
+    function initReadingFilter() {
+        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-reading-filter]');
+        const cards = document.querySelectorAll<HTMLElement>('.book-card');
+        const emptyMsg = document.getElementById('empty-reading-msg');
+
+        buttons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const selected = btn.dataset.readingFilter;
+
+                buttons.forEach((b) => {
+                    const isCurrent = b === btn;
+                    b.setAttribute('aria-pressed', String(isCurrent));
+                    b.classList.toggle('border-ink', isCurrent);
+                    b.classList.toggle('bg-btn', isCurrent);
+                    b.classList.toggle('text-btn-text', isCurrent);
+                    b.classList.toggle('border-subtle', !isCurrent);
+                    b.classList.toggle('bg-card/60', !isCurrent);
+                    b.classList.toggle('text-muted', !isCurrent);
+                });
+
+                let visibleCount = 0;
+                cards.forEach((card) => {
+                    const bookCat = card.dataset.bookCategory;
+                    const match = selected === 'Todas' || bookCat === selected;
+                    card.classList.toggle('hidden', !match);
+                    if (match) visibleCount++;
+                });
+
+                emptyMsg?.classList.toggle('hidden', visibleCount > 0);
+            });
+        });
+    }
+
+    initReadingFilter();
+    document.addEventListener('astro:after-swap', initReadingFilter);
+</script>
