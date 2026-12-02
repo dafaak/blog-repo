@@ -1,7 +1,7 @@
 ---
 title: "¿Por qué he decidido escribir? "
 description: "He descubierto que el miedo me ha paralizado durante mucho tiempo. Y que actuar, aunque sea pequeño, rompe el ciclo."
-pubDate: 2025-12-03
+pubDate: 2025-11-18
 category: "Ensayo"
 heroImage: "../../assets/escritos/por-que-he-decidido-escribir.jpg"
 heroImageAlt: "Mi lugar para escribir"
