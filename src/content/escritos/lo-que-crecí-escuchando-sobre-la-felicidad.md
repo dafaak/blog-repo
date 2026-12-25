@@ -1,6 +1,6 @@
 ---
 title: "Lo que crecí escuchando sobre la felicidad"
-description: "He descubierto que el miedo me ha paralizado durante mucho tiempo. Y que actuar, aunque sea pequeño, rompe el ciclo."
+description: "Veo que mucho de lo que fui haciendo seguía una especie de receta aprendida, pero lo correcto es buscar mi propio camino y respuestas."
 pubDate: 2025-12-02
 category: "Ensayo"
 heroImage: "../../assets/escritos/lo-que-creci-escuchando-sobre-la-felicidad.jpg"
